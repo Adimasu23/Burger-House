@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger House - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            border-bottom-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        
+        .tab:hover {
+            background: #f8f9fa;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+        
+        .user-list {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .user-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .user-info p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .role-waiter { background: #e3f2fd; color: #1976d2; }
+        .role-kitchen { background: #fff3e0; color: #f57c00; }
+        .role-bar { background: #f3e5f5; color: #7b1fa2; }
+        .role-cashier { background: #e8f5e8; color: #388e3c; }
+        .role-manager { background: #ffebee; color: #d32f2f; }
+        
+        .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍔 Burger House Admin Panel</h1>
+            <p>User Management & System Control</p>
+        </div>
+        
+        <div class="content">
+            <div class="instructions">
+                <h3>🚀 Quick Start Instructions:</h3>
+                <ol>
+                    <li><strong>Start Backend:</strong> Open terminal in <code>server</code> folder and run <code>node api-server.js</code></li>
+                    <li><strong>Start Frontend:</strong> Open terminal in <code>project</code> folder and run <code>npm run dev</code></li>
+                    <li><strong>Access POS:</strong> Go to <code>http://localhost:5173</code> for the main application</li>
+                    <li><strong>Manage Users:</strong> Use this admin panel to create and manage user accounts</li>
+                </ol>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('dashboard')">Dashboard</div>
+                <div class="tab" onclick="showTab('users')">Users</div>
+                <div class="tab" onclick="showTab('create-user')">Create User</div>
+                <div class="tab" onclick="showTab('settings')">Settings</div>
+            </div>
+            
+            <div id="alert" class="alert"></div>
+            
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2>System Overview</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3 id="totalUsers">5</h3>
+                        <p>Total Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="activeUsers">5</h3>
+                        <p>Active Users</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalProducts">4</h3>
+                        <p>Products</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalOrders">0</h3>
+                        <p>Orders Today</p>
+                    </div>
+                </div>
+                
+                <h3>Quick Actions</h3>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <button class="btn" onclick="refreshData()">Refresh Data</button>
+                    <button class="btn btn-secondary" onclick="showTab('create-user')">Create New User</button>
+                    <button class="btn btn-secondary" onclick="showTab('users')">Manage Users</button>
+                </div>
+            </div>
+            
+            <!-- Users Tab -->
+            <div id="users" class="tab-content">
+                <h2>User Management</h2>
+                <div class="user-list" id="userList">
+                    <div class="user-item">
+                        <div class="user-info">
+                            <h4>Alice Johnson</h4>
+                            <p>alice@burgerhouse.com</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="role-badge role-waiter">waiter</span>
+                            <span class="status status-active">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="user-item">
+                        <div class="user-info">
+                            <h4>Charlie Brown</h4>
+                            <p>charlie@burgerhouse.com</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="role-badge role-kitchen">kitchen</span>
+                            <span class="status status-active">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="user-item">
+                        <div class="user-info">
+                            <h4>Eva Davis</h4>
+                            <p>eva@burgerhouse.com</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="role-badge role-bar">bar</span>
+                            <span class="status status-active">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="user-item">
+                        <div class="user-info">
+                            <h4>Frank Wilson</h4>
+                            <p>frank@burgerhouse.com</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="role-badge role-cashier">cashier</span>
+                            <span class="status status-active">Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="user-item">
+                        <div class="user-info">
+                            <h4>Admin User</h4>
+                            <p>admin@burgerhouse.com</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="role-badge role-manager">manager</span>
+                            <span class="status status-active">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Create User Tab -->
+            <div id="create-user" class="tab-content">
+                <h2>Create New User</h2>
+                <form id="createUserForm">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">Role</label>
+                        <select id="role" name="role" required>
+                            <option value="">Select Role</option>
+                            <option value="waiter">Waiter</option>
+                            <option value="kitchen">Kitchen Staff</option>
+                            <option value="bar">Bar Staff</option>
+                            <option value="cashier">Cashier</option>
+                            <option value="manager">Manager</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="isActive" name="isActive" checked>
+                            Active User
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn">Create User</button>
+                </form>
+            </div>
+            
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <h2>System Settings</h2>
+                <div class="form-group">
+                    <label>API Status</label>
+                    <div id="apiStatus" style="padding: 10px; border-radius: 5px; margin-top: 5px;">
+                        <span style="color: orange;">⚠️ Not Connected - Start the API server first</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Database Status</label>
+                    <div id="dbStatus" style="padding: 10px; border-radius: 5px; margin-top: 5px;">
+                        <span style="color: orange;">⚠️ Not Connected - Start the API server first</span>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="testConnections()">Test Connections</button>
+                
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3>🔧 Server Setup Commands:</h3>
+                    <p><strong>Backend API Server:</strong></p>
+                    <code style="background: #e9ecef; padding: 5px 10px; border-radius: 4px; display: block; margin: 10px 0;">
+                        cd server<br>
+                        node api-server.js
+                    </code>
+                    
+                    <p><strong>Frontend Development Server:</strong></p>
+                    <code style="background: #e9ecef; padding: 5px 10px; border-radius: 4px; display: block; margin: 10px 0;">
+                        cd project<br>
+                        npm run dev
+                    </code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Show alert
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Create user form
+        document.getElementById('createUserForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const userData = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                role: formData.get('role'),
+                isActive: formData.get('isActive') === 'on'
+            };
+            
+            // For demo purposes, just show success message
+            showAlert(`User "${userData.name}" created successfully! (Demo mode - API server not connected)`, 'success');
+            e.target.reset();
+        });
+        
+        // Test connections
+        async function testConnections() {
+            const apiStatus = document.getElementById('apiStatus');
+            const dbStatus = document.getElementById('dbStatus');
+            
+            // Test API
+            try {
+                const response = await fetch('http://localhost:4001/api/health');
+                const data = await response.json();
+                apiStatus.innerHTML = `<span style="color: green;">✅ Connected - ${data.time}</span>`;
+            } catch (error) {
+                apiStatus.innerHTML = '<span style="color: red;">❌ Disconnected - Start the API server</span>';
+            }
+            
+            // Test Database
+            try {
+                const response = await fetch('http://localhost:4001/api/products');
+                const data = await response.json();
+                dbStatus.innerHTML = `<span style="color: green;">✅ Connected - ${data.length} products</span>`;
+            } catch (error) {
+                dbStatus.innerHTML = '<span style="color: red;">❌ Disconnected - Start the API server</span>';
+            }
+        }
+        
+        // Refresh data
+        function refreshData() {
+            showAlert('Data refreshed! (Demo mode)', 'success');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String            @id @default(cuid())
+  name      String
+  email     String            @unique
+  password  String
+  role      Role
+  isActive  Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  orders    Order[]           @relation("WaiterOrders")
+  sales     SaleTransaction[] @relation("UserSales")
+}
+
+model Product {
+  id           String             @id @default(cuid())
+  name         String             @unique
+  nameAm       String
+  type         String
+  unit         String
+  costPrice    Float
+  salesPrice   Float
+  supplier     String
+  category     String
+  currentStock Float              @default(0)
+  minStock     Float              @default(0)
+  lastUpdated  DateTime           @default(now())
+  recipeItems  RecipeItem[]
+  stockTxns    StockTransaction[]
+}
+
+model RecipeItem {
+  id        String  @id @default(cuid())
+  recipeId  String
+  productId String
+  quantity  Float
+  unit      String
+  product   Product @relation(fields: [productId], references: [id])
+  recipe    Recipe  @relation("RecipeRecipeItems", fields: [recipeId], references: [id])
+}
+
+model Recipe {
+  id         String       @id @default(cuid())
+  name       String       @unique
+  nameAm     String
+  salesPrice Float
+  costPrice  Float        @default(0)
+  category   String
+  orderItems OrderItem[]  @relation("RecipeOrderItems")
+  items      RecipeItem[] @relation("RecipeRecipeItems")
+}
+
+model Supplier {
+  id               String   @id @default(cuid())
+  name             String
+  phone            String
+  email            String?
+  suppliedProducts String[]
+  totalSpent       Float    @default(0)
+}
+
+model OrderItem {
+  id        String      @id @default(cuid())
+  orderId   String
+  recipeId  String
+  quantity  Int
+  unitPrice Float
+  station   StationType
+  status    OrderStatus
+  notes     String?
+  order     Order       @relation(fields: [orderId], references: [id])
+  recipe    Recipe      @relation("RecipeOrderItems", fields: [recipeId], references: [id])
+}
+
+model Order {
+  id            String            @id @default(cuid())
+  orderNumber   String            @unique
+  waiterId      String?
+  waiterName    String
+  tableNumber   String?
+  totalAmount   Float
+  status        OrderStatus
+  createdAt     DateTime          @default(now())
+  acceptedAt    DateTime?
+  completedAt   DateTime?
+  billedAt      DateTime?
+  paymentMethod String?
+  kitchenStatus OrderStatus
+  barStatus     OrderStatus
+  notes         String?
+  waiter        User?             @relation("WaiterOrders", fields: [waiterId], references: [id])
+  items         OrderItem[]
+  sales         SaleTransaction[] @relation("OrderSales")
+}
+
+model StockTransaction {
+  id        String   @id @default(cuid())
+  productId String
+  type      String
+  quantity  Float
+  unit      String
+  reason    String
+  timestamp DateTime @default(now())
+  cost      Float?
+  reference String?
+  product   Product  @relation(fields: [productId], references: [id])
+}
+
+model SaleTransaction {
+  id            String   @id @default(cuid())
+  total         Float
+  timestamp     DateTime @default(now())
+  paymentMethod String
+  orderId       String?
+  orderNumber   String?
+  waiterId      String?
+  order         Order?   @relation("OrderSales", fields: [orderId], references: [id])
+  waiter        User?    @relation("UserSales", fields: [waiterId], references: [id])
+}
+
+enum Role {
+  waiter
+  kitchen
+  bar
+  cashier
+  manager
+}
+
+enum OrderStatus {
+  pending
+  accepted
+  in_progress
+  completed
+  ready_for_billing
+  billed
+}
+
+enum StationType {
+  kitchen
+  bar
+}
